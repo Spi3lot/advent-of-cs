@@ -361,4 +361,9 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
-/inputs/
+
+# Rider
+/.idea/
+
+# Advent of Code
+inputs/
