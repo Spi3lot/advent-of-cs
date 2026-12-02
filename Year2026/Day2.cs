@@ -11,19 +11,13 @@ public record Day2 : AdventDay<Day2>
 
     public override void SolvePart1()
     {
-        int position = 0;
-
-        foreach (byte waypoint in _waypoints)
-        {
-            int distance = (waypoint - position).FloorMod(6);
-            position += distance == 0 ? 6 : distance;
-        }
-
-        Console.WriteLine(position);
+        Console.WriteLine(DetermineDistanceGoingToBeTraveled(_waypoints));
     }
 
     public override void SolvePart2()
     {
+        _waypoints.Sort((x, y) => GetWaypointRank(x).CompareTo(GetWaypointRank(y)));
+        Console.WriteLine(DetermineDistanceGoingToBeTraveled(_waypoints));
     }
 
     private static byte ConvertWaypointCharToNumber(char waypoint) => waypoint switch
@@ -36,4 +30,19 @@ public record Day2 : AdventDay<Day2>
         'v' => 5,
         _ => throw new ArgumentOutOfRangeException(nameof(waypoint), waypoint, "Invalid waypoint character")
     };
+
+    private static byte GetWaypointRank(byte waypoint) => (byte) (-waypoint).FloorMod(6);
+
+    private static int DetermineDistanceGoingToBeTraveled(byte[] program)
+    {
+        int position = 0;
+
+        foreach (byte waypoint in program)
+        {
+            int distance = (waypoint - position).FloorMod(6);
+            position += distance == 0 ? 6 : distance;
+        }
+
+        return position;
+    }
 }
