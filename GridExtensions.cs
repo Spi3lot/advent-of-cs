@@ -8,20 +8,31 @@ public static class GridExtensions
     extension<T>(T[,] grid)
     {
 
-        public void Print(string columnSeparator = "", string rowSeparator = "\n")
+        public void Print(
+            Func<T, string> cellToStringFunc,
+            string columnSeparator = "",
+            string rowSeparator = "\n")
         {
             var stringBuilder = new StringBuilder(columnSeparator.Length * grid.Length
                                                   + rowSeparator.Length * grid.GetLength(0));
-            
-            for (int j = 0; j < grid.GetLength(0); ++j)
-            {
-                for (int i = 0; i < grid.GetLength(1); ++i)
-                {
-                    stringBuilder.Append(grid[j, i]).Append(columnSeparator);
-                }
 
-                stringBuilder.Append(rowSeparator);
-            }
+            grid.ForEachCell(
+                cell => stringBuilder.Append(cellToStringFunc(cell)).Append(columnSeparator),
+                () => stringBuilder.Append(rowSeparator));
+
+            Console.Write(stringBuilder);
+        }
+
+        public void Print(
+            Func<T, string> cellToStringFunc,
+            Func<T, string> columnSeparatorFunc,
+            string rowSeparator = "\n")
+        {
+            var stringBuilder = new StringBuilder();
+
+            grid.ForEachCell(
+                cell => stringBuilder.Append(cellToStringFunc(cell)).Append(columnSeparatorFunc(cell)),
+                () => stringBuilder.Append(rowSeparator));
 
             Console.Write(stringBuilder);
         }
