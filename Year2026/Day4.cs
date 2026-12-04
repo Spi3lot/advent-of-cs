@@ -10,7 +10,7 @@ public partial record Day4 : AdventDay<Day4>
         [
             .. Input.ReplaceLineEndings("\n")
                 .Split("\n")
-                .Select(line => Barcode.Parse(line, provider: null))
+                .Select(line => new Barcode(line))
         ];
     }
 
