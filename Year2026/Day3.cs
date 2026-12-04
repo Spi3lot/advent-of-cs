@@ -29,13 +29,21 @@ public record Day3 : AdventDay<Day3>
 
     public override void SolvePart1()
     {
-        int rectCount = _trees.Sum(topLeft => _treesByRow[topLeft.Y]
-            .Where(topRightX => topRightX > topLeft.X)
-            .Sum(topRightX => _treesByColumn[topLeft.X]
-                .Intersect(_treesByColumn[topRightX])
-                .Count()));
+        int squareCount = _trees.Sum(topLeft => _treesByRow[topLeft.Y]
+            .Where(rightX => rightX > topLeft.X)
+            .Select(rightX => (X: rightX, Y: topLeft.Y + rightX - topLeft.X))
+            .Count(bottomRight => _treesByColumn[topLeft.X].Contains(bottomRight.Y)
+                                  && _treesByColumn[bottomRight.X].Contains(bottomRight.Y)));
 
-        Console.WriteLine(rectCount);
+        int squareCount2 = _trees.Sum(topLeft => _treesByRow[topLeft.Y]
+            .Where(rightX => rightX > topLeft.X)
+            .Select(rightX => (X: rightX, Y: topLeft.Y + rightX - topLeft.X))
+            .Count(bottomRight => _treesByRow.TryGetValue(bottomRight.Y, out var bottomRow)
+                                  && bottomRow.Contains(topLeft.X)
+                                  && bottomRow.Contains(bottomRight.X)));
+
+        Console.WriteLine(squareCount);
+        Console.WriteLine(squareCount2);
     }
 
     public override void SolvePart2()
