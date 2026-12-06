@@ -37,25 +37,22 @@ public partial record Day5 : AdventDay<Day5>
         var reachable = new HashSet<int>();
         if (maxPresses < 1) return reachable;
 
-        var screenToShallowestEncounter = new Dictionary<int, int>();
-        Search(maxPresses, 0);
-        return reachable;
+        var queue = new Queue<(int Screen, int RemainingDepth)>();
+        queue.Enqueue((0, maxPresses));
 
-        void Search(int remainingDepth, int screen)
+        while (queue.TryDequeue(out var state))
         {
             foreach (var button in _buttons)
             {
-                int nextScreen = pressFunc(button, screen);
-                reachable.Add(nextScreen);
+                int nextScreen = pressFunc(button, state.Screen);
 
-                if (remainingDepth > 1
-                    && (!screenToShallowestEncounter.TryGetValue(nextScreen, out int shallowest)
-                        || remainingDepth > shallowest))
+                if (state.RemainingDepth > 0 && reachable.Add(nextScreen))
                 {
-                    screenToShallowestEncounter[nextScreen] = remainingDepth;
-                    Search(remainingDepth - 1, nextScreen);
+                    queue.Enqueue((nextScreen, state.RemainingDepth - 1));
                 }
             }
         }
+
+        return reachable;
     }
 }
