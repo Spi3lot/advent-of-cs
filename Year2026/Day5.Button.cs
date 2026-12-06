@@ -22,6 +22,12 @@ public partial record Day5
         public string Representation { get; }
         public Func<int, int> Press { get; }
 
+        public int PressCapped(int screen, int cap = 9999)
+        {
+            int nextScreen = Press(screen);
+            return nextScreen > cap ? screen : nextScreen;
+        }
+
         private static int ApplyReplacement(int screen, string replacer)
         {
             string[] operands = replacer.Split("->");

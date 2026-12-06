@@ -16,14 +16,23 @@ public partial record Day5 : AdventDay<Day5>
 
     public override void SolvePart1()
     {
-        Console.WriteLine(FindAllReachableNumbers(maxPresses: 3).Sum());
+        var allReachableNumbers = FindAllReachableNumbers(
+            maxPresses: 3,
+            pressFunc: (button, screen) => button.Press(screen));
+
+        Console.WriteLine(allReachableNumbers.Sum());
     }
 
     public override void SolvePart2()
     {
+        var allReachableNumbers = FindAllReachableNumbers(
+            maxPresses: int.MaxValue,
+            pressFunc: (button, screen) => button.PressCapped(screen));
+
+        Console.WriteLine(allReachableNumbers.Sum());
     }
 
-    private HashSet<int> FindAllReachableNumbers(int maxPresses)
+    private HashSet<int> FindAllReachableNumbers(int maxPresses, Func<Button, int, int> pressFunc)
     {
         var reachable = new HashSet<int>();
         if (maxPresses < 1) return reachable;
@@ -36,7 +45,7 @@ public partial record Day5 : AdventDay<Day5>
         {
             foreach (var button in _buttons)
             {
-                int nextScreen = button.Press(screen);
+                int nextScreen = pressFunc(button, screen);
                 reachable.Add(nextScreen);
 
                 if (remainingDepth > 1
