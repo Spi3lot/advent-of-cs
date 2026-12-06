@@ -37,7 +37,7 @@ public partial record Day5 : AdventDay<Day5>
         var reachable = new HashSet<int>();
         if (maxPresses < 1) return reachable;
 
-        var shallowestRemainingDepthForScreen = new Dictionary<int, int>();
+        var screenToShallowestEncounter = new Dictionary<int, int>();
         Search(maxPresses, 0);
         return reachable;
 
@@ -49,10 +49,10 @@ public partial record Day5 : AdventDay<Day5>
                 reachable.Add(nextScreen);
 
                 if (remainingDepth > 1
-                    && (!shallowestRemainingDepthForScreen.TryGetValue(nextScreen, out int shallowest)
+                    && (!screenToShallowestEncounter.TryGetValue(nextScreen, out int shallowest)
                         || remainingDepth > shallowest))
                 {
-                    shallowestRemainingDepthForScreen[nextScreen] = remainingDepth;
+                    screenToShallowestEncounter[nextScreen] = remainingDepth;
                     Search(remainingDepth - 1, nextScreen);
                 }
             }
