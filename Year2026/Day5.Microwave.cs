@@ -10,7 +10,7 @@ public partial record Day5
         IReadOnlySet<Button> Buttons { get; }
 
         void Press(Button button);
-        void Reset();
+        void Undo();
     }
 
     public class FancyMicrowave : IMicrowave
@@ -27,7 +27,15 @@ public partial record Day5
         public int Screen { get; private set; }
         public IReadOnlySet<Button> Buttons { get; }
 
-        public void Press(Button button) => Screen = button.Press(Screen);
-        public void Reset() => Screen = 0;
+        public void Press(Button button)
+        {
+            _history.Push(Screen);
+            Screen = button.Press(Screen);
+        }
+
+        public void Undo()
+        {
+            Screen = _history.Pop();
+        }
     }
 }
