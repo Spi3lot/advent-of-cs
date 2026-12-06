@@ -3,7 +3,7 @@
 public record Day3 : AdventDay<Day3>
 {
     private readonly HashSet<(int X, int Y)> _trees = [];
-    private readonly Dictionary<int, HashSet<int>> _treesByRow = [];
+    private readonly ILookup<int, int> _treesByRow;
 
     public Day3() : base(2026)
     {
@@ -13,14 +13,8 @@ public record Day3 : AdventDay<Day3>
             .ToArray()
             .To2D();
 
-        grid.ForEachCell((isTree, x, y) =>
-        {
-            if (!isTree) return;
-            _trees.Add((x, y));
-
-            if (_treesByRow.TryGetValue(y, out var row)) row.Add(x);
-            else _treesByRow.Add(y, [x]);
-        });
+        grid.ForEachCell((isTree, x, y) => { if (isTree) _trees.Add((x, y)); });
+        _treesByRow = _trees.ToLookup(t => t.Y, t => t.X);
     }
 
     public override void SolvePart1()
