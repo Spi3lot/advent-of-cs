@@ -1,33 +1,39 @@
-﻿namespace AdventOfCode.Year2026;
+﻿using System.Collections.Frozen;
 
-public partial record Day5() : AdventDay<Day5>(2026)
+namespace AdventOfCode.Year2026;
+
+public partial record Day5 : AdventDay<Day5>
 {
+    private readonly IReadOnlySet<Button> _buttons;
+
+    public Day5() : base(2026)
+    {
+        _buttons = Input.Split(' ')
+            .Select(buttonRepresentation => new Button(buttonRepresentation))
+            .ToFrozenSet();
+    }
+
+
     public override void SolvePart1()
     {
         var numbers = new HashSet<int>();
-        var microwave = new FancyMicrowave(Input);
 
-        foreach (var button1 in microwave.Buttons)
+        foreach (var button1 in _buttons)
         {
-            microwave.Press(button1);
-            numbers.Add(microwave.Screen);
+            int screen1 = button1.Press(0);
+            numbers.Add(screen1);
 
-            foreach (var button2 in microwave.Buttons)
+            foreach (var button2 in _buttons)
             {
-                microwave.Press(button2);
-                numbers.Add(microwave.Screen);
+                int screen2 = button2.Press(screen1);
+                numbers.Add(screen2);
 
-                foreach (var button3 in microwave.Buttons)
+                foreach (var button3 in _buttons)
                 {
-                    microwave.Press(button3);
-                    numbers.Add(microwave.Screen);
-                    microwave.Undo();
+                    int screen3 = button3.Press(screen2);
+                    numbers.Add(screen3);
                 }
-
-                microwave.Undo();
             }
-
-            microwave.Undo();
         }
 
         Console.WriteLine(numbers.Sum());
