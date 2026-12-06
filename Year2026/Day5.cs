@@ -16,30 +16,37 @@ public partial record Day5 : AdventDay<Day5>
 
     public override void SolvePart1()
     {
-        var numbers = new HashSet<int>();
-
-        foreach (var button1 in _buttons)
-        {
-            int screen1 = button1.Press(0);
-            numbers.Add(screen1);
-
-            foreach (var button2 in _buttons)
-            {
-                int screen2 = button2.Press(screen1);
-                numbers.Add(screen2);
-
-                foreach (var button3 in _buttons)
-                {
-                    int screen3 = button3.Press(screen2);
-                    numbers.Add(screen3);
-                }
-            }
-        }
-
-        Console.WriteLine(numbers.Sum());
+        Console.WriteLine(FindAllReachableNumbers(maxPresses: 3).Sum());
     }
 
     public override void SolvePart2()
     {
+    }
+
+    private HashSet<int> FindAllReachableNumbers(int maxPresses)
+    {
+        var reachable = new HashSet<int>();
+        if (maxPresses < 1) return reachable;
+
+        var shallowestRemainingDepthForScreen = new Dictionary<int, int>();
+        Search(maxPresses, 0);
+        return reachable;
+
+        void Search(int remainingDepth, int screen)
+        {
+            foreach (var button in _buttons)
+            {
+                int nextScreen = button.Press(screen);
+                reachable.Add(nextScreen);
+
+                if (remainingDepth > 1
+                    && (!shallowestRemainingDepthForScreen.TryGetValue(nextScreen, out int shallowest)
+                        || remainingDepth > shallowest))
+                {
+                    shallowestRemainingDepthForScreen[nextScreen] = remainingDepth;
+                    Search(remainingDepth - 1, nextScreen);
+                }
+            }
+        }
     }
 }
