@@ -38,27 +38,22 @@ public record Day6 : AdventDay<Day6>
     {
         if (maxMatches == 0) yield break;
 
-        int distance = 0;
         var visited = new HashSet<int> { originLightId };
-        var queue = new Queue<int>();
-        queue.Enqueue(originLightId);
+        var queue = new Queue<(int LightId, int Distance)>();
+        queue.Enqueue((originLightId, 0));
 
-        while (queue.TryDequeue(out int currentLightId))
+        while (queue.TryDequeue(out var state))
         {
-            if (predicate(currentLightId))
+            if (predicate(state.LightId))
             {
-                yield return (currentLightId, distance);
+                yield return state;
                 if (--maxMatches == 0) break;
             }
 
-            foreach (int neighborLightId in _connections[currentLightId].Where(visited.Add))
+            foreach (int neighborLightId in _connections[state.LightId].Where(visited.Add))
             {
-                queue.Enqueue(neighborLightId);
+                queue.Enqueue((neighborLightId, state.Distance + 1));
             }
-
-            distance++;
         }
-
-        throw new InvalidOperationException();
     }
 }
