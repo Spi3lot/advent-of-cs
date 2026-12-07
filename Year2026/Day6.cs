@@ -9,8 +9,7 @@ public record Day6 : AdventDay<Day6>
         _connections = Input.ReplaceLineEndings("\n")
             .Split("\n")
             .Select(line => line.Split('-'))
-            .Select(parts =>
-                (Source: int.Parse(parts[0]), Destinations: parts[1].Split(',').Select(int.Parse).ToArray()))
+            .Select(parts => (Source: int.Parse(parts[0]), Destinations: parts[1].Split(',').Select(int.Parse).ToArray()))
             .SelectMany(conn => conn.Destinations.SelectMany<int, (int, int)>(dest =>
             [
                 (conn.Source, dest),
@@ -23,7 +22,7 @@ public record Day6 : AdventDay<Day6>
     {
         int centerId = _connections
             .Select(conn => conn.Key)
-            .MaxBy(DetermineDistanceToClosestWall);
+            .MaxBy(light => DistanceUntilConditionIsMet(light, l => _connections[l].Count() < 4));
 
         Console.WriteLine(centerId);
     }
@@ -32,7 +31,7 @@ public record Day6 : AdventDay<Day6>
     {
     }
 
-    private int DetermineDistanceToClosestWall(int light)
+    private int DistanceUntilConditionIsMet(int light, Func<int, bool> predicate)
     {
         int distance = 0;
         var visited = new HashSet<int> { light };
@@ -41,7 +40,7 @@ public record Day6 : AdventDay<Day6>
 
         while (queue.TryDequeue(out int currentLight))
         {
-            if (_connections[currentLight].Count() < 4)
+            if (predicate(currentLight))
             {
                 return distance;
             }
