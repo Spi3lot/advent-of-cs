@@ -22,7 +22,7 @@ public record Day6 : AdventDay<Day6>
     {
         int centerId = _connections
             .Select(conn => conn.Key)
-            .MaxBy(light => DistanceUntilConditionIsMet(light, l => _connections[l].Count() < 4));
+            .MaxBy(o => DistancesToVerticesWhere(o, l => _connections[l].Count() < 4, maxMatches: 1).Single());
 
         Console.WriteLine(centerId);
     }
@@ -31,8 +31,13 @@ public record Day6 : AdventDay<Day6>
     {
     }
 
-    private int DistanceUntilConditionIsMet(int light, Func<int, bool> predicate)
+    private IEnumerable<int> DistancesToVerticesWhere(
+        int light,
+        Func<int, bool> predicate,
+        uint maxMatches = uint.MaxValue)
     {
+        if (maxMatches == 0) yield break;
+
         int distance = 0;
         var visited = new HashSet<int> { light };
         var queue = new Queue<int>();
@@ -42,7 +47,8 @@ public record Day6 : AdventDay<Day6>
         {
             if (predicate(currentLight))
             {
-                return distance;
+                yield return distance;
+                if (--maxMatches == 0) break;
             }
 
             foreach (int neighborLight in _connections[currentLight].Where(visited.Add))
@@ -52,6 +58,7 @@ public record Day6 : AdventDay<Day6>
 
             distance++;
         }
+    }
 
         throw new InvalidOperationException();
     }
