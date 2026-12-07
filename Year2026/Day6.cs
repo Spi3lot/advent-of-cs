@@ -22,7 +22,7 @@ public record Day6 : AdventDay<Day6>
     {
         int centerId = _connections
             .Select(conn => conn.Key)
-            .MaxBy(o => DistancesToVerticesWhere(o, l => _connections[l].Count() < 4, maxMatches: 1).Single());
+            .MaxBy(o => LightDistancesFromOriginWhere(o, l => _connections[l].Count() < 4, maxMatches: 1).Single().Distance);
 
         Console.WriteLine(centerId);
     }
@@ -31,34 +31,33 @@ public record Day6 : AdventDay<Day6>
     {
     }
 
-    private IEnumerable<int> DistancesToVerticesWhere(
-        int light,
+    private IEnumerable<(int LightId, int Distance)> LightDistancesFromOriginWhere(
+        int originLightId,
         Func<int, bool> predicate,
         uint maxMatches = uint.MaxValue)
     {
         if (maxMatches == 0) yield break;
 
         int distance = 0;
-        var visited = new HashSet<int> { light };
+        var visited = new HashSet<int> { originLightId };
         var queue = new Queue<int>();
-        queue.Enqueue(light);
+        queue.Enqueue(originLightId);
 
-        while (queue.TryDequeue(out int currentLight))
+        while (queue.TryDequeue(out int currentLightId))
         {
-            if (predicate(currentLight))
+            if (predicate(currentLightId))
             {
-                yield return distance;
+                yield return (currentLightId, distance);
                 if (--maxMatches == 0) break;
             }
 
-            foreach (int neighborLight in _connections[currentLight].Where(visited.Add))
+            foreach (int neighborLightId in _connections[currentLightId].Where(visited.Add))
             {
-                queue.Enqueue(neighborLight);
+                queue.Enqueue(neighborLightId);
             }
 
             distance++;
         }
-    }
 
         throw new InvalidOperationException();
     }
