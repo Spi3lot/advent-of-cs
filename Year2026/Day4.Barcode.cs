@@ -36,6 +36,13 @@ public partial record Day4
             throw new InvalidOperationException();
         }
 
+        /// <summary>
+        /// Alternate method, determining only WHETHER it works for a particular length (way slower for some reason):
+        /// <code>
+        /// _legibleIndices
+        ///      .GroupBy(i => i % length, i => _colors[i])
+        ///      .All(g => g.Distinct().Count() == 1);</code>
+        /// </summary>
         public bool TryGetProducingInstructions(int length, [NotNullWhen(true)] out string? instructions)
         {
             char[] instructionChars = new char[length];
@@ -43,13 +50,12 @@ public partial record Day4
 
             foreach (int legibleIndex in _legibleIndices)
             {
-                int instructionIndex = legibleIndex % length;
-                char instruction = instructionChars[instructionIndex];
+                ref char instruction = ref instructionChars[legibleIndex % length];
                 char neededColor = _colors[legibleIndex];
 
                 if (instruction == '?')
                 {
-                    instructionChars[instructionIndex] = neededColor;
+                    instruction = neededColor;
                 }
                 else if (instruction != neededColor)
                 {
