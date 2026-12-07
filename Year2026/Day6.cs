@@ -21,42 +21,39 @@ public record Day6 : AdventDay<Day6>
 
     public override void SolvePart1()
     {
-        foreach (var connection in _connections)
-        {
-            Console.WriteLine(IsCenter(connection.Key));
-        }
+        int centerId = _connections
+            .Select(conn => conn.Key)
+            .MaxBy(DetermineDistanceToClosestWall);
+
+        Console.WriteLine(centerId);
     }
 
     public override void SolvePart2()
     {
     }
 
-    private bool IsCenter(int light)
+    private int DetermineDistanceToClosestWall(int light)
     {
-        int edgeCount = _connections[light].Count();
-        if (edgeCount == 0) return true;
-        if (edgeCount != 4) return false;
-
+        int distance = 0;
         var visited = new HashSet<int> { light };
         var queue = new Queue<int>();
         queue.Enqueue(light);
 
         while (queue.TryDequeue(out int currentLight))
         {
-            // TODO: empty array should be the 4 outermost vertices to be explored
-            bool[] enclosed = [.. Array.Empty<int>().Select(l => _connections[l].Count() == 4)];
-
-            if (enclosed.Any(x => x))
+            if (_connections[currentLight].Count() < 4)
             {
-                return enclosed.All(x => x);
+                return distance;
             }
 
             foreach (int neighborLight in _connections[currentLight].Where(visited.Add))
             {
                 queue.Enqueue(neighborLight);
             }
+
+            distance++;
         }
 
-        return false;
+        throw new InvalidOperationException();
     }
 }
