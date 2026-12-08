@@ -25,29 +25,28 @@ public record Day8() : AdventDay<Day8>(2026)
 
     private static string GeneratePassword(string seed, int startIndex, int length)
     {
-        int currentStringLength = seed.Length;
-        int minRequiredStringLength = startIndex + length;
-        int stepCount = NextLargestTriangleNumberIndex(minRequiredStringLength - currentStringLength);
-        Span<char> superchunk = stackalloc char[stepCount];
-        Span<char> chars = new char[minRequiredStringLength];
-        seed.CopyTo(chars);
-
-        for (int i = 0; i < stepCount; i++)
+        return string.Create(startIndex + length, seed, static (chars, seed) =>
         {
-            int n = i + 1;
-            int deltaLength = Math.Min(n, chars.Length - currentStringLength);
-            Span<char> subchunk = superchunk[..deltaLength];
+            int currentStringLength = seed.Length;
+            int stepCount = NextLargestTriangleNumberIndex(chars.Length - currentStringLength);
+            Span<char> superchunk = stackalloc char[stepCount];
+            seed.CopyTo(chars);
 
-            int overshoot = Math.Max(0, currentStringLength + n - chars.Length);
-            int subchunkStart = i + overshoot;
-            chars[subchunkStart..(subchunkStart + deltaLength)].CopyTo(subchunk);
+            for (int i = 0; i < stepCount; i++)
+            {
+                int n = i + 1;
+                int deltaLength = Math.Min(n, chars.Length - currentStringLength);
+                Span<char> subchunk = superchunk[..deltaLength];
 
-            subchunk.Reverse();
-            subchunk.CopyTo(chars[currentStringLength..]);
-            currentStringLength += deltaLength;
-        }
+                int overshoot = Math.Max(0, currentStringLength + n - chars.Length);
+                int subchunkStart = i + overshoot;
+                chars[subchunkStart..(subchunkStart + deltaLength)].CopyTo(subchunk);
 
-        return new string(chars[startIndex..]);
+                subchunk.Reverse();
+                subchunk.CopyTo(chars[currentStringLength..]);
+                currentStringLength += deltaLength;
+            }
+        })[startIndex..];
     }
 
     private static int NextLargestTriangleNumberIndex(int triangleNumber)
