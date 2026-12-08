@@ -75,7 +75,7 @@ public record Day6 : AdventDay<Day6>
         {
             return LightDistancesFromOriginWhere(lightId, _lightPositions.ContainsKey, maxMatches: 3)
                 .Select(result => GetManhattanBorderPoints(_lightPositions[result.LightId], result.Distance))
-                .Aggregate((result, border) => result.Intersect(border));
+                .Aggregate(Enumerable.Intersect);
         }
         catch (InvalidOperationException) // Sequence contains no elements
         {
