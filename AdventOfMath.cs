@@ -11,6 +11,11 @@ public static class AdventOfMath
         return (value % modulus + modulus) % modulus;
     }
 
+    public static double TriangleNumberIndex(int triangleNumber)
+    {
+        return (-1 + Math.Sqrt(1 + 8 * triangleNumber)) / 2;
+    }
+
     public static T ManhattanDistance<T>(this (T X, T Y) from, (T X, T Y) to)
         where T : INumber<T>
     {
