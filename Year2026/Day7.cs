@@ -10,37 +10,7 @@ public record Day7 : AdventDay<Day7>
     {
         _instructions = Input.ReplaceLineEndings("\n")
             .Split('\n')
-            .Select<string, (string Name, Func<Vector2I> LocationFunction)>(line =>
-            {
-                string[] parts;
-                Func<Vector2I> locationFunction;
-
-                if (line.Contains(" is between "))
-                {
-                    parts = line.Split(" is between ");
-                    string[] between = parts[1].Split(" and ");
-                    locationFunction = () => (_instructions![between[0]]() + _instructions[between[1]]()) / 2;
-                }
-                else if (line.Contains(" is at "))
-                {
-                    parts = line.Split(" is at ");
-                    var location = Vector2I.Parse(parts[1], null);
-                    locationFunction = () => location;
-                }
-                else if (line.Contains(" is "))
-                {
-                    parts = line.Split(" is ");
-                    string[] from = parts[1].Split(" from ");
-                    var delta = Vector2I.Parse(from[0], null);
-                    locationFunction = () => delta + _instructions![from[1]]();
-                }
-                else
-                {
-                    throw new InvalidOperationException();
-                }
-
-                return (parts[0], locationFunction);
-            })
+            .Select(GetLocationFunction)
             .DistinctBy(x => x.Name)
             .ToFrozenDictionary(x => x.Name, x => x.LocationFunction);
     }
@@ -52,5 +22,29 @@ public record Day7 : AdventDay<Day7>
 
     public override void SolvePart2()
     {
+    }
+
+    private (string Name, Func<Vector2I> LocationFunction) GetLocationFunction(string line)
+    {
+        if (line.Split(" is between ") is [var betweenName, var between]
+            && between.Split(" and ") is [var leftName, var rightName])
+        {
+            return (betweenName, () => (_instructions[leftName]() + _instructions[rightName]()) / 2);
+        }
+
+        if (line.Split(" is at ") is [var atName, var at])
+        {
+            var location = Vector2I.Parse(at, null);
+            return (atName, () => location);
+        }
+
+        if (line.Split(" is ") is [var isFromName, var isFrom]
+            && isFrom.Split(" from ") is [var stringDelta, var from])
+        {
+            var delta = Vector2I.Parse(stringDelta, null);
+            return (isFromName, () => delta + _instructions[from]());
+        }
+
+        throw new InvalidOperationException();
     }
 }
