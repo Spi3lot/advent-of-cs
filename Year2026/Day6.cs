@@ -16,7 +16,9 @@ public record Day6 : AdventDay<Day6>
         _connections = Input.ReplaceLineEndings("\n")
             .Split("\n")
             .Select(line => line.Split('-'))
-            .Select(parts => (Source: int.Parse(parts[0]), Destinations: parts[1].Split(',').Select(int.Parse).ToArray()))
+            .Select(parts => (
+                Source: int.Parse(parts[0]),
+                Destinations: parts[1].Split(',').Select(int.Parse).ToArray()))
             .SelectMany(conn => conn.Destinations.SelectMany<int, (int, int)>(dest =>
             [
                 (conn.Source, dest),
@@ -29,7 +31,7 @@ public record Day6 : AdventDay<Day6>
     {
         int centerId = _connections
             .Select(conn => conn.Key)
-            .MaxBy(o => LightDistancesFromOriginWhere(o, l => _connections[l].Count() < 4, maxMatches: 1).Single().Distance);
+            .MaxBy(o => DistanceFromOriginWhere(o, l => _connections[l].Count() < 4));
 
         Console.WriteLine(centerId);
     }
@@ -59,6 +61,9 @@ public record Day6 : AdventDay<Day6>
                 _lightPositions[lightId] = position;
                 foundAnyNewLightPosition = true;
 
+                // TODO: Possible future optimization:
+                //       Keep track of candidates and only intersect with what's new instead of
+                //       recalculating and reintersecting each and every already known candidate over and over again
                 if (Multilaterate(targetLightId).ToArray() is [var solution])
                 {
                     return solution;
@@ -69,12 +74,15 @@ public record Day6 : AdventDay<Day6>
         throw new InvalidOperationException($"{targetLightId} is not trilateratable");
     }
 
-    private IEnumerable<(int X, int Y)> Multilaterate(int lightId)
+    private IEnumerable<(int X, int Y)> Multilaterate(int targetLightId)
     {
         try
         {
-            return LightDistancesFromOriginWhere(lightId, _lightPositions.ContainsKey, (uint) _lightPositions.Count)
-                .Select(result => GetManhattanBorderPoints(_lightPositions[result.LightId], result.Distance))
+            return _lightPositions
+                .Select(lightIdToPosition => (
+                    Origin: lightIdToPosition.Value,
+                    Distance: DistanceFromOriginWhere(lightIdToPosition.Key, id => id == targetLightId)))
+                .Select(static result => GetManhattanBorderPoints(result.Origin, result.Distance))
                 .Aggregate(Enumerable.Intersect);
         }
         catch (InvalidOperationException) // Sequence contains no elements
@@ -83,13 +91,8 @@ public record Day6 : AdventDay<Day6>
         }
     }
 
-    private IEnumerable<(int LightId, int Distance)> LightDistancesFromOriginWhere(
-        int originLightId,
-        Func<int, bool> predicate,
-        uint maxMatches = uint.MaxValue)
+    private int DistanceFromOriginWhere(int originLightId, Func<int, bool> predicate)
     {
-        if (maxMatches == 0) yield break;
-
         var visited = new HashSet<int> { originLightId };
         var queue = new Queue<(int LightId, int Distance)>();
         queue.Enqueue((originLightId, 0));
@@ -98,8 +101,7 @@ public record Day6 : AdventDay<Day6>
         {
             if (predicate(state.LightId))
             {
-                yield return state;
-                if (--maxMatches == 0) break;
+                return state.Distance;
             }
 
             foreach (int neighborLightId in _connections[state.LightId].Where(visited.Add))
@@ -107,6 +109,8 @@ public record Day6 : AdventDay<Day6>
                 queue.Enqueue((neighborLightId, state.Distance + 1));
             }
         }
+
+        throw new InvalidOperationException();
     }
 
     private static IEnumerable<(int X, int Y)> GetManhattanBorderPoints((int X, int Y) center, int distance)
