@@ -29,21 +29,18 @@ public record Day8() : AdventDay<Day8>(2026)
         {
             int currentStringLength = seed.Length;
             int stepCount = NextLargestTriangleNumberIndex(chars.Length - currentStringLength);
-            Span<char> superchunk = stackalloc char[stepCount];
             seed.CopyTo(chars);
 
             for (int i = 0; i < stepCount; i++)
             {
                 int n = i + 1;
                 int deltaLength = Math.Min(n, chars.Length - currentStringLength);
-                Span<char> subchunk = superchunk[..deltaLength];
+                Span<char> destination = chars.Slice(currentStringLength, deltaLength);
 
-                int overshoot = Math.Max(0, currentStringLength + n - chars.Length);
-                int subchunkStart = i + overshoot;
-                chars[subchunkStart..(subchunkStart + deltaLength)].CopyTo(subchunk);
-
-                subchunk.Reverse();
-                subchunk.CopyTo(chars[currentStringLength..]);
+                int overshoot = n - deltaLength;
+                int chunkStartIndex = i + overshoot;
+                chars.Slice(chunkStartIndex, deltaLength).CopyTo(destination);
+                destination.Reverse();
                 currentStringLength += deltaLength;
             }
         })[startIndex..];
