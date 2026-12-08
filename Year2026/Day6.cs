@@ -36,10 +36,10 @@ public record Day6 : AdventDay<Day6>
 
     public override void SolvePart2()
     {
-        Console.WriteLine(TrilaterateUntilUnambiguous(2026));
+        Console.WriteLine(MultilaterateUntilUnambiguous(2026));
     }
 
-    private (int X, int Y) TrilaterateUntilUnambiguous(int targetLightId)
+    private (int X, int Y) MultilaterateUntilUnambiguous(int targetLightId)
     {
         bool foundAnyNewLightPosition;
 
@@ -51,7 +51,7 @@ public record Day6 : AdventDay<Day6>
                          .Select(conn => conn.Key)
                          .Where(id => !_lightPositions.ContainsKey(id)))
             {
-                if (Trilaterate(lightId).ToArray() is not [var position])
+                if (Multilaterate(lightId).ToArray() is not [var position])
                 {
                     continue;
                 }
@@ -59,7 +59,7 @@ public record Day6 : AdventDay<Day6>
                 _lightPositions[lightId] = position;
                 foundAnyNewLightPosition = true;
 
-                if (Trilaterate(targetLightId).ToArray() is [var solution])
+                if (Multilaterate(targetLightId).ToArray() is [var solution])
                 {
                     return solution;
                 }
@@ -69,11 +69,11 @@ public record Day6 : AdventDay<Day6>
         throw new InvalidOperationException($"{targetLightId} is not trilateratable");
     }
 
-    private IEnumerable<(int X, int Y)> Trilaterate(int lightId)
+    private IEnumerable<(int X, int Y)> Multilaterate(int lightId)
     {
         try
         {
-            return LightDistancesFromOriginWhere(lightId, _lightPositions.ContainsKey, maxMatches: 3)
+            return LightDistancesFromOriginWhere(lightId, _lightPositions.ContainsKey, (uint) _lightPositions.Count)
                 .Select(result => GetManhattanBorderPoints(_lightPositions[result.LightId], result.Distance))
                 .Aggregate(Enumerable.Intersect);
         }
