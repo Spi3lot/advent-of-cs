@@ -11,7 +11,12 @@ public static class AdventOfMath
         return (value % modulus + modulus) % modulus;
     }
 
-    public static double TriangleNumberIndex(int triangleNumber)
+    public static long TriangleNumber(long triangleNumberIndex)
+    {
+        return triangleNumberIndex * (triangleNumberIndex + 1) / 2;
+    }
+
+    public static double TriangleNumberIndex(long triangleNumber)
     {
         return (-1 + Math.Sqrt(1 + 8 * triangleNumber)) / 2;
     }

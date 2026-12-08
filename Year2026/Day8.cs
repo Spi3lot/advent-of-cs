@@ -1,8 +1,12 @@
 ﻿namespace AdventOfCode.Year2026;
 
-public record Day8() : AdventDay<Day8>(2026)
+public record Day8 : AdventDay<Day8>
 {
-    public override void SolvePart1()
+    private readonly string _seed;
+    private readonly int _passwordStart;
+    private readonly int _passwordLength;
+
+    public Day8() : base(2026)
     {
         if (Input.ReplaceLineEndings("\n").Split('\n') is not
             [
@@ -14,21 +18,27 @@ public record Day8() : AdventDay<Day8>(2026)
             throw new InvalidOperationException();
         }
 
-        int passwordStart = int.Parse(passwordStartString) - 1;
-        int passwordLength = int.Parse(passwordLengthString);
-        Console.WriteLine(GeneratePassword(seed, passwordStart, passwordLength));
+        _seed = seed;
+        _passwordStart = int.Parse(passwordStartString) - 1;
+        _passwordLength = int.Parse(passwordLengthString);
+    }
+
+    public override void SolvePart1()
+    {
+        Console.WriteLine(GeneratePasswordSlow(_seed, _passwordStart, _passwordLength));
     }
 
     public override void SolvePart2()
     {
+        Console.WriteLine(GeneratePasswordFast(_seed, _passwordStart + 100_000_000_000_000L, _passwordLength));
     }
 
-    private static string GeneratePassword(string seed, int startIndex, int length)
+    private static string GeneratePasswordSlow(string seed, int startIndex, int length)
     {
         return string.Create(startIndex + length, seed, static (chars, seed) =>
         {
             int currentStringLength = seed.Length;
-            int stepCount = NextLargestTriangleNumberIndex(chars.Length - currentStringLength);
+            int stepCount = TriangleNumberIndex(chars.Length - currentStringLength).Ceiled;
             seed.CopyTo(chars);
 
             for (int i = 0; i < stepCount; i++)
@@ -46,8 +56,44 @@ public record Day8() : AdventDay<Day8>(2026)
         })[startIndex..];
     }
 
-    private static int NextLargestTriangleNumberIndex(int triangleNumber)
+    private static string GeneratePasswordFast(string seed, long startIndex, int length)
     {
-        return Convert.ToInt32(Math.Ceiling(AdventOfMath.TriangleNumberIndex(triangleNumber)));
+        return string.Create(length, (Seed: seed, StartIndex: startIndex), static (span, state) =>
+        {
+            for (int i = 0; i < span.Length; i++)
+            {
+                span[i] = state.Seed[IndexInSeed(i + state.StartIndex, state.Seed.Length)];
+            }
+        });
+    }
+
+    private static int IndexInSeed(long index, int seedLength)
+    {
+        while (index >= seedLength)
+        {
+            index = IndexInSourceChunk(index, seedLength);
+        }
+
+        return (int) index;
+    }
+
+    private static long IndexInSourceChunk(long index, int seedLength)
+    {
+        // TODO: clean
+        int chunkStartIndex = seedLength + TriangleNumberIndex(index - seedLength).Floored;
+        int chunkLength = LengthOfSourceChunk(index, seedLength);
+
+        return 0;
+    }
+
+    private static int LengthOfSourceChunk(long index, int seedLength)
+    {
+        return 1 + TriangleNumberIndex(index - seedLength).Floored; // .Ceiled without +1 if index was 1-based
+    }
+
+    private static (int Floored, int Ceiled) TriangleNumberIndex(long triangleNumber)
+    {
+        double index = AdventOfMath.TriangleNumberIndex(triangleNumber);
+        return (Convert.ToInt32(Math.Floor(index)), Convert.ToInt32(Math.Ceiling(index)));
     }
 }
