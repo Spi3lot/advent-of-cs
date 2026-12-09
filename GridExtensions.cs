@@ -4,9 +4,10 @@ namespace AdventOfCode;
 
 public static class GridExtensions
 {
-
     extension<T>(T[,] grid)
     {
+        public int Width => grid.GetLength(1);
+        public int Height => grid.GetLength(0);
 
         public void Print(
             Func<T, string> cellToStringFunc,
@@ -14,7 +15,7 @@ public static class GridExtensions
             string rowSeparator = "\n")
         {
             var stringBuilder = new StringBuilder(columnSeparator.Length * grid.Length
-                                                  + rowSeparator.Length * grid.GetLength(0));
+                                                  + rowSeparator.Length * grid.Height);
 
             grid.ForEachCell(
                 cell => stringBuilder.Append(cellToStringFunc(cell)).Append(columnSeparator),
@@ -39,9 +40,9 @@ public static class GridExtensions
 
         public void ForEachCell(Action<T, int, int> action)
         {
-            for (int j = 0; j < grid.GetLength(0); ++j)
+            for (int j = 0; j < grid.Height; ++j)
             {
-                for (int i = 0; i < grid.GetLength(1); ++i)
+                for (int i = 0; i < grid.Width; ++i)
                 {
                     action(grid[j, i], i, j);
                 }
@@ -50,9 +51,9 @@ public static class GridExtensions
 
         public void ForEachCell(Action<T> cellAction, Action rowAction)
         {
-            for (int j = 0; j < grid.GetLength(0); j++)
+            for (int j = 0; j < grid.Height; j++)
             {
-                for (int i = 0; i < grid.GetLength(1); i++)
+                for (int i = 0; i < grid.Width; i++)
                 {
                     cellAction(grid[j, i]);
                 }
@@ -60,7 +61,6 @@ public static class GridExtensions
                 rowAction();
             }
         }
-
     }
 
     public static T[,] To2D<T>(this T[][] source)
@@ -68,8 +68,7 @@ public static class GridExtensions
         try
         {
             int dim0 = source.Length;
-            int dim1 = source.GroupBy(row => row.Length).Single()
-                .Key; // throws InvalidOperationException if source is not rectangular
+            int dim1 = source.GroupBy(row => row.Length).Single().Key; // throws InvalidOperationException if source is not rectangular
             var result = new T[dim0, dim1];
 
             for (int j = 0; j < dim0; j++)
@@ -87,5 +86,4 @@ public static class GridExtensions
             throw new InvalidOperationException("The given jagged array is not rectangular.");
         }
     }
-
 }
