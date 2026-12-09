@@ -62,33 +62,32 @@ public record Day8 : AdventDay<Day8>
         {
             for (int i = 0; i < span.Length; i++)
             {
-                span[i] = state.Seed[IndexInSeed(i + state.StartIndex, state.Seed.Length)];
+                span[i] = PasswordCharAt(i + state.StartIndex, state.Seed);
             }
         });
     }
 
-    private static int IndexInSeed(long index, int seedLength)
+    private static char PasswordCharAt(long index, string seed)
     {
-        while (index >= seedLength)
+        while (index >= seed.Length)
         {
-            index = IndexInSourceChunk(index, seedLength);
+            index = SourceIndex(index, seed.Length);
         }
 
-        return (int) index;
+        return seed[(int) index];
     }
 
-    private static long IndexInSourceChunk(long index, int seedLength)
+    private static long SourceIndex(long index, int seedLength)
     {
-        // TODO: clean
-        int chunkStartIndex = seedLength + TriangleNumberIndex(index - seedLength).Floored;
-        int chunkLength = LengthOfSourceChunk(index, seedLength);
-
-        return 0;
+        int n = LengthOfSourceChunk(index, seedLength);
+        long absoluteDestinationChunkEndIndex = seedLength + AdventOfMath.TriangleNumber(n) - 1;
+        long indexRelativeToSourceChunk = absoluteDestinationChunkEndIndex - index;
+        return n - 1 + indexRelativeToSourceChunk;
     }
 
     private static int LengthOfSourceChunk(long index, int seedLength)
     {
-        return 1 + TriangleNumberIndex(index - seedLength).Floored; // .Ceiled without +1 if index was 1-based
+        return 1 + TriangleNumberIndex(index - seedLength + 1).Floored;
     }
 
     private static (int Floored, int Ceiled) TriangleNumberIndex(long triangleNumber)
