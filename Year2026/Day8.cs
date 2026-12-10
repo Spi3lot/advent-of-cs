@@ -37,9 +37,9 @@ public record Day8 : AdventDay<Day8>
     {
         return string.Create(startIndex + length, seed, static (chars, seed) =>
         {
+            seed.CopyTo(chars);
             int currentStringLength = seed.Length;
             int stepCount = TriangleNumberIndex(chars.Length - currentStringLength).Ceiled;
-            seed.CopyTo(chars);
 
             for (int i = 0; i < stepCount; i++)
             {
@@ -80,9 +80,10 @@ public record Day8 : AdventDay<Day8>
     private static long SourceIndex(long index, int seedLength)
     {
         int n = LengthOfSourceChunk(index, seedLength);
+        long absoluteSourceChunkStartIndex = n - 1;
         long absoluteDestinationChunkEndIndex = seedLength + AdventOfMath.TriangleNumber(n) - 1;
-        long indexRelativeToSourceChunk = absoluteDestinationChunkEndIndex - index;
-        return n - 1 + indexRelativeToSourceChunk;
+        long indexRelativeToSourceChunkStart = absoluteDestinationChunkEndIndex - index;
+        return absoluteSourceChunkStartIndex + indexRelativeToSourceChunkStart;
     }
 
     private static int LengthOfSourceChunk(long index, int seedLength)
