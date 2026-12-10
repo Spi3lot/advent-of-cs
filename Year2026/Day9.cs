@@ -11,6 +11,7 @@ public partial record Day9 : AdventDay<Day9>
 
     public override void SolvePart1()
     {
+        _mainboard.Deduce();
         Console.WriteLine(_mainboard.TotalPrintMicroseconds());
     }
 
