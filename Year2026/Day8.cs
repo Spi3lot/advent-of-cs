@@ -87,7 +87,7 @@ public record Day8 : AdventDay<Day8>
 
     private static int LengthOfSourceChunk(long index, int seedLength)
     {
-        return 1 + TriangleNumberIndex(index - seedLength + 1).Floored;
+        return 1 + TriangleNumberIndex(index - seedLength).Floored;
     }
 
     private static (int Floored, int Ceiled) TriangleNumberIndex(long triangleNumber)
