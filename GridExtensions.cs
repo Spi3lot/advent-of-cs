@@ -65,25 +65,25 @@ public static class GridExtensions
 
     public static T[,] To2D<T>(this T[][] source)
     {
-        try
-        {
-            int dim0 = source.Length;
-            int dim1 = source.GroupBy(row => row.Length).Single().Key; // throws InvalidOperationException if source is not rectangular
-            var result = new T[dim0, dim1];
+        if (source.Length == 0) return new T[0, 0];
+        int dim0 = source.Length;
+        int dim1 = source[0].Length;
 
-            for (int j = 0; j < dim0; j++)
-            {
-                for (int i = 0; i < dim1; i++)
-                {
-                    result[j, i] = source[j][i];
-                }
-            }
-
-            return result;
-        }
-        catch (InvalidOperationException)
+        if (source.Any(row => row.Length != dim1))
         {
             throw new InvalidOperationException("The given jagged array is not rectangular.");
         }
+
+        var result = new T[dim0, dim1];
+
+        for (int j = 0; j < dim0; j++)
+        {
+            for (int i = 0; i < dim1; i++)
+            {
+                result[j, i] = source[j][i];
+            }
+        }
+
+        return result;
     }
 }
