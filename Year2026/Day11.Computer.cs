@@ -6,11 +6,11 @@ public partial record Day11
     {
         public long Accumulator { get; private set; } = initialAccumulator;
 
-        public void Execute(params ReadOnlySpan<Func<long, long>> program)
+        public void Execute(params ReadOnlySpan<Instruction> program)
         {
             foreach (var instruction in program)
             {
-                Accumulator = instruction(Accumulator);
+                Accumulator = instruction.Evaluate(Accumulator);
             }
         }
     }
