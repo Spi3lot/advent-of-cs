@@ -23,6 +23,15 @@ public partial record Day11
         }
 
         public long Evaluate(long k) => (Condition?.Evaluate(k) ?? true) ? Operation.Evaluate(k) : k;
-        // TODO: public long EvaluateInverse(long k) => ... Operation.EvaluateInverse(k) ...;
+
+        public IEnumerable<long> EvaluateInverses(long k)
+        {
+            yield return Operation.EvaluateInverse(k);
+
+            if (Condition is not null)
+            {
+                yield return k;
+            }
+        }
     }
 }

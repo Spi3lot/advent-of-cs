@@ -24,6 +24,5 @@ public partial record Day11
         public static Condition LessThan(long operand) => new(operand, static (k, op) => k < op);
 
         public bool Evaluate(long k) => Predicate(k, Operand);
-        // TODO?: public long EvaluateInverse?(long k) => ...;
     }
 }

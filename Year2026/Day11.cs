@@ -16,12 +16,11 @@ public partial record Day11 : AdventDay<Day11>
 
     public override void SolvePart1()
     {
-        var computer = new Computer(initialAccumulator: 2026);
-        computer.Execute(_program);
-        Console.WriteLine(computer.Accumulator);
+        Console.WriteLine(Computer.Execute(2026, _program));
     }
 
     public override void SolvePart2()
     {
+        Console.WriteLine(Computer.ExecuteReversed(2026, _program).Count);
     }
 }
