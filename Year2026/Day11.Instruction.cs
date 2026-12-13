@@ -26,9 +26,20 @@ public partial record Day11
 
         public IEnumerable<long> EvaluateInverses(long k)
         {
-            yield return Operation.EvaluateInverse(k);
+            long inv = Operation.EvaluateInverse(k);
 
-            if (Condition is not null)
+            if (Condition is null)
+            {
+                yield return inv;
+                yield break;
+            }
+
+            if (k == Evaluate(inv))
+            {
+                yield return inv;
+            }
+
+            if (k != inv && k == Evaluate(k))
             {
                 yield return k;
             }

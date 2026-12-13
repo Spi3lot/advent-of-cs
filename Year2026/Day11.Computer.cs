@@ -16,28 +16,27 @@ public partial record Day11
             return accumulator;
         }
 
-        public static IReadOnlySet<long> ExecuteReversed(long initialAccumulator, ReadOnlyMemory<Instruction> program)
+        public static IReadOnlySet<long> ExecuteReversed(long initialAccumulator, params ReadOnlySpan<Instruction> program)
         {
-            return ReverseRecurse(initialAccumulator, program)
-                .Where(acc => initialAccumulator == Execute(acc, program.Span))
-                .ToHashSet();
+            var possibleInputs = new HashSet<long>();
+            var states = new Queue<(long Accumulator, int InstructionPointer)>();
+            states.Enqueue((initialAccumulator, program.Length - 1));
 
-            static IEnumerable<long> ReverseRecurse(long accumulator, ReadOnlyMemory<Instruction> partialProgram)
+            while (states.TryDequeue(out var state))
             {
-                if (partialProgram.IsEmpty)
+                if (state.InstructionPointer < 0)
                 {
-                    yield return accumulator;
-                    yield break;
+                    possibleInputs.Add(state.Accumulator);
+                    continue;
                 }
 
-                foreach (long inv in partialProgram.Span[^1].EvaluateInverses(accumulator))
+                foreach (long inv in program[state.InstructionPointer].EvaluateInverses(state.Accumulator))
                 {
-                    foreach (long possibility in ReverseRecurse(inv, partialProgram[..^1]))
-                    {
-                        yield return possibility;
-                    }
+                    states.Enqueue((inv, state.InstructionPointer - 1));
                 }
             }
+
+            return possibleInputs;
         }
     }
 }
