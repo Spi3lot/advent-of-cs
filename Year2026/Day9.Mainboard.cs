@@ -43,13 +43,13 @@ public partial record Day9
 
             do
             {
-                changed[0] = 0u;
+                changed[0] = 0;
                 changedBuffer.CopyFrom(changed);
                 var shader = new DeductionShader(_readBuffer, _writeBuffer, changedBuffer);
                 Device.For(_board.Width, _board.Height, 1, shader);
                 changedBuffer.CopyTo(changed);
                 (_readBuffer, _writeBuffer) = (_writeBuffer, _readBuffer);
-            } while (changed[0] != 0u);
+            } while (changed[0] != 0);
 
             Span<Trace> boardSpan = MemoryMarshal.CreateSpan(ref _board[0, 0], _board.Length);
             _readBuffer.CopyTo(MemoryMarshal.Cast<Trace, uint>(boardSpan));
@@ -87,18 +87,34 @@ public partial record Day9
                 int height = DispatchSize.Y;
                 int idx = x + y * width;
 
-                if (Hlsl.CountBits(readableTraces[idx]) == 2) return;
+                uint current = readableTraces[idx];
+                uint next = current;
 
-                uint above = y > 0 ? readableTraces[idx - width] : DirectionBits.None;
-                uint below = y < height - 1 ? readableTraces[idx + width] : DirectionBits.None;
-                uint left = x > 0 ? readableTraces[idx - 1] : DirectionBits.None;
-                uint right = x < width - 1 ? readableTraces[idx + 1] : DirectionBits.None;
+                if (current == TraceBits.Damaged)
+                {
+                    uint traceAbove = y > 0 ? readableTraces[idx - width] : TraceBits.Obstruction;
+                    uint traceBelow = y < height - 1 ? readableTraces[idx + width] : TraceBits.Obstruction;
+                    uint traceLeft = x > 0 ? readableTraces[idx - 1] : TraceBits.Obstruction;
+                    uint traceRight = x < width - 1 ? readableTraces[idx + 1] : TraceBits.Obstruction;
 
-                uint fixedTrace = above | below | left | right;
-                if (Hlsl.CountBits(fixedTrace) != 2) return;
+                    bool connectAbove = (traceAbove & DirectionBits.Below) != 0;
+                    bool connectBelow = (traceBelow & DirectionBits.Above) != 0;
+                    bool connectLeft = (traceLeft & DirectionBits.Right) != 0;
+                    bool connectRight = (traceRight & DirectionBits.Left) != 0;
 
-                writableTraces[idx] = fixedTrace;
-                changed[0] = 1;
+                    uint requiredTrace = (connectAbove ? DirectionBits.Above : 0)
+                                         | (connectBelow ? DirectionBits.Below : 0)
+                                         | (connectLeft ? DirectionBits.Left : 0)
+                                         | (connectRight ? DirectionBits.Right : 0);
+
+                    if (Hlsl.CountBits(requiredTrace) == 2)
+                    {
+                        next = requiredTrace;
+                        changed[0] = 1;
+                    }
+                }
+
+                writableTraces[idx] = next;
             }
         }
     }

@@ -6,8 +6,8 @@ public partial record Day9
 {
     public enum Trace : uint
     {
-        Obstruction = DirectionBits.None,
-        Damaged = DirectionBits.All,
+        Obstruction = TraceBits.Obstruction,
+        Damaged = TraceBits.Damaged,
         Vertical = TraceBits.Vertical,
         Horizontal = TraceBits.Horizontal,
         RightBelow = TraceBits.RightBelow,
@@ -18,6 +18,8 @@ public partial record Day9
 
     public static class TraceBits
     {
+        public const uint Obstruction = DirectionBits.None;
+        public const uint Damaged = DirectionBits.Indeterminate;
         public const uint Vertical = DirectionBits.Above | DirectionBits.Below;
         public const uint Horizontal = DirectionBits.Left | DirectionBits.Right;
         public const uint RightBelow = DirectionBits.Below | DirectionBits.Right;
@@ -33,7 +35,7 @@ public partial record Day9
         public const uint Below = 1 << 1;
         public const uint Left = 1 << 2;
         public const uint Right = 1 << 3;
-        public const uint All = Above | Below | Left | Right;
+        public const uint Indeterminate = 1 << 4;
     }
 }
 
