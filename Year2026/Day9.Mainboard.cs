@@ -102,12 +102,10 @@ public partial record Day9
                                     | EvalRequired(left, DirectionBits.Right, DirectionBits.Left)
                                     | EvalRequired(right, DirectionBits.Left, DirectionBits.Right);
 
-                    uint blocked = EvalBlocked(above, DirectionBits.Below, DirectionBits.Above)
-                                   | EvalBlocked(below, DirectionBits.Above, DirectionBits.Below)
-                                   | EvalBlocked(left, DirectionBits.Right, DirectionBits.Left)
-                                   | EvalBlocked(right, DirectionBits.Left, DirectionBits.Right);
-
-                    uint possible = ~blocked & DirectionBits.All;
+                    uint possible = EvalPossible(above, DirectionBits.Below, DirectionBits.Above)
+                                    | EvalPossible(below, DirectionBits.Above, DirectionBits.Below)
+                                    | EvalPossible(left, DirectionBits.Right, DirectionBits.Left)
+                                    | EvalPossible(right, DirectionBits.Left, DirectionBits.Right);
 
                     if (Hlsl.CountBits(required) == 2)
                     {
@@ -129,9 +127,9 @@ public partial record Day9
                 return (neighbor & incomingBit) != 0 ? outgoingBit : 0u;
             }
 
-            private static uint EvalBlocked(uint neighbor, uint incomingBit, uint outgoingBit)
+            private static uint EvalPossible(uint neighbor, uint incomingBit, uint outgoingBit)
             {
-                return (neighbor & incomingBit) == 0 && neighbor != TraceBits.Damaged ? outgoingBit : 0u;
+                return (neighbor & incomingBit) != 0 || neighbor == TraceBits.Damaged ? outgoingBit : 0u;
             }
         }
     }
