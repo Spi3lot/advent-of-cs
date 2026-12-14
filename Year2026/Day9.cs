@@ -15,9 +15,7 @@ public partial record Day9 : AdventDay<Day9>
     [SupportedOSPlatform("windows")]
     public override void SolvePart1()
     {
-        Console.WriteLine(_mainboard);
         _mainboard.Deduce();
-        Console.WriteLine();
         Console.WriteLine(_mainboard);
         Console.WriteLine(_mainboard.TotalPrintMicroseconds());
     }

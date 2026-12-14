@@ -36,6 +36,7 @@ public partial record Day9
         public const uint Left = 1 << 2;
         public const uint Right = 1 << 3;
         public const uint Indeterminate = 1 << 4;
+        public const uint All = Above | Below | Left | Right;
     }
 }
 
