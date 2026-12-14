@@ -56,9 +56,9 @@ public partial record Day9
             } while (changed[0] != 0u);
         }
 
-        public int TotalPrintMicroseconds()
+        public long TotalPrintMicroseconds()
         {
-            int micros = 0;
+            long micros = 0;
             _board.ForEachCell((trace, x, y) => micros += trace.BasePrintMicroseconds * PositionFactor(x, y));
             return micros;
         }
