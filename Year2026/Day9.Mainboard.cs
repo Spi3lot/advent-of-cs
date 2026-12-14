@@ -87,34 +87,33 @@ public partial record Day9
                 int height = DispatchSize.Y;
                 int idx = x + y * width;
 
-                uint current = readableTraces[idx];
-                uint next = current;
-
-                if (current == TraceBits.Damaged)
+                uint currentTrace = readableTraces[idx];
+                if (currentTrace != TraceBits.Damaged)
                 {
-                    uint traceAbove = y > 0 ? readableTraces[idx - width] : TraceBits.Obstruction;
-                    uint traceBelow = y < height - 1 ? readableTraces[idx + width] : TraceBits.Obstruction;
-                    uint traceLeft = x > 0 ? readableTraces[idx - 1] : TraceBits.Obstruction;
-                    uint traceRight = x < width - 1 ? readableTraces[idx + 1] : TraceBits.Obstruction;
-
-                    bool connectAbove = (traceAbove & DirectionBits.Below) != 0;
-                    bool connectBelow = (traceBelow & DirectionBits.Above) != 0;
-                    bool connectLeft = (traceLeft & DirectionBits.Right) != 0;
-                    bool connectRight = (traceRight & DirectionBits.Left) != 0;
-
-                    uint requiredTrace = (connectAbove ? DirectionBits.Above : 0)
-                                         | (connectBelow ? DirectionBits.Below : 0)
-                                         | (connectLeft ? DirectionBits.Left : 0)
-                                         | (connectRight ? DirectionBits.Right : 0);
-
-                    if (Hlsl.CountBits(requiredTrace) == 2)
-                    {
-                        next = requiredTrace;
-                        changed[0] = 1;
-                    }
+                    writableTraces[idx] = currentTrace;
+                    return;
                 }
 
-                writableTraces[idx] = next;
+                uint traceAbove = y > 0 ? readableTraces[idx - width] : TraceBits.Obstruction;
+                uint traceBelow = y < height - 1 ? readableTraces[idx + width] : TraceBits.Obstruction;
+                uint traceLeft = x > 0 ? readableTraces[idx - 1] : TraceBits.Obstruction;
+                uint traceRight = x < width - 1 ? readableTraces[idx + 1] : TraceBits.Obstruction;
+
+                bool connectAbove = (traceAbove & DirectionBits.Below) != 0;
+                bool connectBelow = (traceBelow & DirectionBits.Above) != 0;
+                bool connectLeft = (traceLeft & DirectionBits.Right) != 0;
+                bool connectRight = (traceRight & DirectionBits.Left) != 0;
+
+                uint required = (connectAbove ? DirectionBits.Above : 0)
+                                | (connectBelow ? DirectionBits.Below : 0)
+                                | (connectLeft ? DirectionBits.Left : 0)
+                                | (connectRight ? DirectionBits.Right : 0);
+
+                if (Hlsl.CountBits(required) == 2)
+                {
+                    writableTraces[idx] = required;
+                    changed[0] = 1;
+                }
             }
         }
     }
