@@ -3,8 +3,6 @@ using System.Runtime.Versioning;
 
 using ComputeSharp;
 
-using static ComputeSharp.Hlsl;
-
 namespace AdventOfCode.Year2026;
 
 public partial record Day9
@@ -83,15 +81,24 @@ public partial record Day9
         {
             public void Execute()
             {
-                int idx = ThreadIds.X + ThreadIds.Y * DispatchSize.X;
-                uint oldVal = readableTraces[idx];
-                uint newVal = TraceBits.Horizontal;
-                writableTraces[idx] = newVal;
+                int x = ThreadIds.X;
+                int y = ThreadIds.Y;
+                int width = DispatchSize.X;
+                int height = DispatchSize.Y;
+                int idx = x + y * width;
 
-                if (newVal != oldVal)
-                {
-                    changed[0] = 1;
-                }
+                if (Hlsl.CountBits(readableTraces[idx]) == 2) return;
+
+                uint above = y > 0 ? readableTraces[idx - width] : DirectionBits.None;
+                uint below = y < height - 1 ? readableTraces[idx + width] : DirectionBits.None;
+                uint left = x > 0 ? readableTraces[idx - 1] : DirectionBits.None;
+                uint right = x < width - 1 ? readableTraces[idx + 1] : DirectionBits.None;
+
+                uint fixedTrace = above | below | left | right;
+                if (Hlsl.CountBits(fixedTrace) != 2) return;
+
+                writableTraces[idx] = fixedTrace;
+                changed[0] = 1;
             }
         }
     }
