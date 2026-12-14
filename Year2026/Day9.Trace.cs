@@ -1,14 +1,81 @@
+using static AdventOfCode.Year2026.Day9.Trace;
+
 namespace AdventOfCode.Year2026;
 
 public partial record Day9
 {
-    public enum Trace : byte
+    public enum Trace : uint
     {
-        Vertical = ConnectionDirections.Above | ConnectionDirections.Below,
-        Horizontal = ConnectionDirections.Left | ConnectionDirections.Right,
-        RightBelow = ConnectionDirections.Below | ConnectionDirections.Right,
-        LeftBelow = ConnectionDirections.Below | ConnectionDirections.Left,
-        RightAbove = ConnectionDirections.Above | ConnectionDirections.Right,
-        LeftAbove = ConnectionDirections.Above | ConnectionDirections.Left,
+        Obstruction = DirectionBits.None,
+        Damaged = DirectionBits.All,
+        Vertical = TraceBits.Vertical,
+        Horizontal = TraceBits.Horizontal,
+        RightBelow = TraceBits.RightBelow,
+        LeftBelow = TraceBits.LeftBelow,
+        RightAbove = TraceBits.RightAbove,
+        LeftAbove = TraceBits.LeftAbove,
+    }
+
+    public static class TraceBits
+    {
+        public const uint Vertical = DirectionBits.Above | DirectionBits.Below;
+        public const uint Horizontal = DirectionBits.Left | DirectionBits.Right;
+        public const uint RightBelow = DirectionBits.Below | DirectionBits.Right;
+        public const uint LeftBelow = DirectionBits.Below | DirectionBits.Left;
+        public const uint RightAbove = DirectionBits.Above | DirectionBits.Right;
+        public const uint LeftAbove = DirectionBits.Above | DirectionBits.Left;
+    }
+
+    public static class DirectionBits
+    {
+        public const uint None = 0;
+        public const uint Above = 1 << 0;
+        public const uint Below = 1 << 1;
+        public const uint Left = 1 << 2;
+        public const uint Right = 1 << 3;
+        public const uint All = Above | Below | Left | Right;
+    }
+}
+
+public static class TraceExtensions
+{
+    extension(Day9.Trace trace)
+    {
+        public char Representation => trace switch
+        {
+            Obstruction => '#',
+            Damaged => '.',
+            Vertical => '|',
+            Horizontal => '-',
+            RightBelow => 'F',
+            LeftBelow => '7',
+            RightAbove => 'L',
+            LeftAbove => 'J',
+            _ => throw new ArgumentOutOfRangeException(nameof(trace), trace, null)
+        };
+
+        public int BasePrintMicroseconds => trace switch
+        {
+            Vertical => 2,
+            Horizontal => 3,
+            RightBelow => 5,
+            LeftBelow => 7,
+            RightAbove => 11,
+            LeftAbove => 13,
+            _ => 0
+        };
+
+        public static Day9.Trace FromChar(char c) => c switch
+        {
+            '#' => Obstruction,
+            '.' => Damaged,
+            '|' => Vertical,
+            '-' => Horizontal,
+            'F' => RightBelow,
+            '7' => LeftBelow,
+            'L' => RightAbove,
+            'J' => LeftAbove,
+            _ => throw new ArgumentOutOfRangeException(nameof(c), c, null)
+        };
     }
 }

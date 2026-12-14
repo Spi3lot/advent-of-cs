@@ -1,4 +1,5 @@
-﻿using System.Runtime.Versioning;
+﻿using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 
 using ComputeSharp;
 
@@ -6,12 +7,12 @@ using static ComputeSharp.Hlsl;
 
 namespace AdventOfCode.Year2026;
 
-[SupportedOSPlatform("windows")]
 public partial record Day9
 {
+    [SupportedOSPlatform("windows")]
     public sealed partial class Mainboard : IDisposable
     {
-        private readonly Tile[,] _board;
+        private readonly Trace[,] _board;
 
         private static readonly GraphicsDevice Device = GraphicsDevice.GetDefault();
         private readonly ReadWriteBuffer<uint> _bufferA;
@@ -23,22 +24,18 @@ public partial record Day9
         {
             string[] lines = board.Split("\n");
 
-            uint[] basePrintMicroseconds = [
-                .. lines
-                    .SelectMany(line => line.Select(Tile.FromChar))
-                    .Select(tile => (uint) tile.BasePrintMicroseconds)
-            ];
-
             _board = lines
-                .Select(line => line.Select(Tile.FromChar).ToArray())
+                .Select(line => line.Select(Trace.FromChar).ToArray())
                 .ToArray()
                 .To2D();
 
-            _bufferA = Device.AllocateReadWriteBuffer<uint>(basePrintMicroseconds.Length);
-            _bufferB = Device.AllocateReadWriteBuffer<uint>(basePrintMicroseconds.Length);
-            _bufferA.CopyFrom(basePrintMicroseconds);
+            _bufferA = Device.AllocateReadWriteBuffer<uint>(_board.Length);
+            _bufferB = Device.AllocateReadWriteBuffer<uint>(_board.Length);
             _readBuffer = _bufferA;
             _writeBuffer = _bufferB;
+
+            ReadOnlySpan<Trace> boardSpan = MemoryMarshal.CreateReadOnlySpan(ref _board[0, 0], _board.Length);
+            _readBuffer.CopyFrom(MemoryMarshal.Cast<Trace, uint>(boardSpan));
         }
 
         public void Deduce()
@@ -50,10 +47,14 @@ public partial record Day9
             {
                 changed[0] = 0u;
                 changedBuffer.CopyFrom(changed);
-                Device.For(_board.Width, _board.Height, 1, new DeductionShader(_readBuffer, _writeBuffer, changedBuffer));
+                var shader = new DeductionShader(_readBuffer, _writeBuffer, changedBuffer);
+                Device.For(_board.Width, _board.Height, 1, shader);
                 changedBuffer.CopyTo(changed);
                 (_readBuffer, _writeBuffer) = (_writeBuffer, _readBuffer);
             } while (changed[0] != 0u);
+
+            Span<Trace> boardSpan = MemoryMarshal.CreateSpan(ref _board[0, 0], _board.Length);
+            _readBuffer.CopyTo(MemoryMarshal.Cast<Trace, uint>(boardSpan));
         }
 
         public long TotalPrintMicroseconds()
@@ -63,71 +64,25 @@ public partial record Day9
             return micros;
         }
 
-        public uint TotalPrintMicrosecondsGpu()
-        {
-            using var sumBuffer = Device.AllocateReadWriteBuffer<uint>(1);
-            Span<uint> sum = [0];
-            sumBuffer.CopyFrom(sum);
-            Device.For(_board.Width, _board.Height, 1, new ReductionShader(_readBuffer, sumBuffer));
-            sumBuffer.CopyTo(sum);
-            return sum[0];
-        }
-
         private static int PositionFactor(int x, int y) => 1 + 1000 * x + y;
 
         [ThreadGroupSize(DefaultThreadGroupSizes.XY)]
         [GeneratedComputeShaderDescriptor]
         public readonly partial struct DeductionShader(
-            ReadWriteBuffer<uint> readableGrid,
-            ReadWriteBuffer<uint> writableGrid,
+            ReadWriteBuffer<uint> readableTraces,
+            ReadWriteBuffer<uint> writableTraces,
             ReadWriteBuffer<uint> changed) : IComputeShader
         {
             public void Execute()
             {
                 int idx = ThreadIds.X + ThreadIds.Y * DispatchSize.X;
-                uint oldVal = readableGrid[idx];
-                uint newVal = 42;
-                writableGrid[idx] = newVal;
+                uint oldVal = readableTraces[idx];
+                uint newVal = TraceBits.Horizontal;
+                writableTraces[idx] = newVal;
 
                 if (newVal != oldVal)
                 {
                     changed[0] = 1;
-                }
-            }
-        }
-
-        [ThreadGroupSize(16, 16, 1)]
-        [GeneratedComputeShaderDescriptor]
-        public readonly partial struct ReductionShader(
-            ReadWriteBuffer<uint> grid,
-            ReadWriteBuffer<uint> sum) : IComputeShader
-        {
-            [GroupShared] private static readonly uint[] SharedSums = new uint[GroupSize.X * GroupSize.Y];
-
-            public void Execute()
-            {
-                int idx = ThreadIds.X + ThreadIds.Y * DispatchSize.X;
-                int localIdx = GroupIds.X + GroupIds.Y * GroupSize.X;
-
-                SharedSums[localIdx] = idx < grid.Length
-                    ? grid[idx] * (uint) PositionFactor(ThreadIds.X, ThreadIds.Y)
-                    : 0u;
-
-                GroupMemoryBarrierWithGroupSync();
-
-                for (int stride = (GroupSize.X * GroupSize.Y) >> 1; stride > 0; stride >>= 1)
-                {
-                    if (localIdx < stride)
-                    {
-                        SharedSums[localIdx] += SharedSums[localIdx + stride];
-                    }
-
-                    GroupMemoryBarrierWithGroupSync();
-                }
-
-                if (localIdx == 0)
-                {
-                    InterlockedAdd(ref sum[0], SharedSums[0]);
                 }
             }
         }
