@@ -41,17 +41,17 @@ public static class TraceExtensions
 {
     extension(Day9.Trace trace)
     {
-        public char Representation => trace switch
+        public static Day9.Trace FromChar(char c) => c switch
         {
-            Obstruction => '#',
-            Damaged => '.',
-            Vertical => '|',
-            Horizontal => '-',
-            RightBelow => 'F',
-            LeftBelow => '7',
-            RightAbove => 'L',
-            LeftAbove => 'J',
-            _ => throw new ArgumentOutOfRangeException(nameof(trace), trace, null)
+            '#' => Obstruction,
+            '.' => Damaged,
+            '|' => Vertical,
+            '-' => Horizontal,
+            'F' => RightBelow,
+            '7' => LeftBelow,
+            'L' => RightAbove,
+            'J' => LeftAbove,
+            _ => throw new ArgumentOutOfRangeException(nameof(c), c, null)
         };
 
         public int BasePrintMicroseconds => trace switch
@@ -65,17 +65,17 @@ public static class TraceExtensions
             _ => 0
         };
 
-        public static Day9.Trace FromChar(char c) => c switch
+        public char Representation => trace switch
         {
-            '#' => Obstruction,
-            '.' => Damaged,
-            '|' => Vertical,
-            '-' => Horizontal,
-            'F' => RightBelow,
-            '7' => LeftBelow,
-            'L' => RightAbove,
-            'J' => LeftAbove,
-            _ => throw new ArgumentOutOfRangeException(nameof(c), c, null)
+            Obstruction => '#',
+            Damaged => '.',
+            Vertical => '|',
+            Horizontal => '-',
+            RightBelow => 'F',
+            LeftBelow => '7',
+            RightAbove => 'L',
+            LeftAbove => 'J',
+            _ => throw new ArgumentOutOfRangeException(nameof(trace), trace, null)
         };
     }
 }

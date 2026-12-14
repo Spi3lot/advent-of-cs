@@ -9,7 +9,7 @@ public static class GridExtensions
         public int Width => grid.GetLength(1);
         public int Height => grid.GetLength(0);
 
-        public void Print(
+        public string ToString(
             Func<T, string> cellToStringFunc,
             string columnSeparator = "",
             string rowSeparator = "\n")
@@ -21,10 +21,10 @@ public static class GridExtensions
                 cell => stringBuilder.Append(cellToStringFunc(cell)).Append(columnSeparator),
                 () => stringBuilder.Append(rowSeparator));
 
-            Console.Write(stringBuilder);
+            return stringBuilder.ToString();
         }
 
-        public void Print(
+        public string ToString(
             Func<T, string> cellToStringFunc,
             Func<T, string> columnSeparatorFunc,
             string rowSeparator = "\n")
@@ -35,7 +35,7 @@ public static class GridExtensions
                 cell => stringBuilder.Append(cellToStringFunc(cell)).Append(columnSeparatorFunc(cell)),
                 () => stringBuilder.Append(rowSeparator));
 
-            Console.Write(stringBuilder);
+            return stringBuilder.ToString();
         }
 
         public void ForEachCell(Action<T, int, int> action)

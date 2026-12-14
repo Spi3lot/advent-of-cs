@@ -66,6 +66,14 @@ public partial record Day9
 
         private static int PositionFactor(int x, int y) => 1 + 1000 * x + y;
 
+        public override string ToString() => _board.ToString(trace => $"{trace.Representation}");
+
+        public void Dispose()
+        {
+            _bufferA.Dispose();
+            _bufferB.Dispose();
+        }
+
         [ThreadGroupSize(DefaultThreadGroupSizes.XY)]
         [GeneratedComputeShaderDescriptor]
         public readonly partial struct DeductionShader(
@@ -85,12 +93,6 @@ public partial record Day9
                     changed[0] = 1;
                 }
             }
-        }
-
-        public void Dispose()
-        {
-            _bufferA.Dispose();
-            _bufferB.Dispose();
         }
     }
 }
