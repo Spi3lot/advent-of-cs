@@ -9,6 +9,8 @@ public static class GridExtensions
         public int Width => grid.GetLength(1);
         public int Height => grid.GetLength(0);
 
+        public ref T At(Vector2I index) => ref grid[index.Y, index.X];
+
         public string ToString(
             Func<T, string> cellToStringFunc,
             string columnSeparator = "",

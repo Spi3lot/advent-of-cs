@@ -1,9 +1,12 @@
-﻿using System.Runtime.InteropServices;
+﻿using System.Numerics;
+using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 
 using ComputeSharp;
 
 namespace AdventOfCode.Year2026;
+
+using TracePosition = (Day9.Trace Trace, Vector2I Position);
 
 public partial record Day9
 {
@@ -53,6 +56,81 @@ public partial record Day9
 
             Span<Trace> boardSpan = MemoryMarshal.CreateSpan(ref _board[0, 0], _board.Length);
             _readBuffer.CopyTo(MemoryMarshal.Cast<Trace, uint>(boardSpan));
+        }
+
+        public void Repair()
+        {
+            while (!IsRepaired())
+            {
+                // Guess();
+                Deduce();
+            }
+        }
+
+        public bool IsRepaired()
+        {
+            var start = new TracePosition(default, new Vector2I(-1, -1));
+
+            outer: for (int j = 0; j < _board.Height; j++)
+            {
+                for (int i = 0; i < _board.Width; i++)
+                {
+                    var trace = _board[j, i];
+
+                    if (trace == Trace.Damaged)
+                    {
+                        return false;
+                    }
+
+                    if (BitOperations.PopCount((uint) trace) == 2)
+                    {
+                        start = (trace, new Vector2I(i, j));
+                        break outer;
+                    }
+                }
+            }
+
+            if (start.Position is (-1, -1))
+            {
+                return false;
+            }
+
+            var visited = new HashSet<Vector2I>();
+            var current = start;
+
+            do
+            {
+                // TODO: Exclude direction we came from
+                if (current.Position.Y > 0 && ((uint) current.Trace & DirectionBits.Above) != 0)
+                {
+                    var nextPos = current.Position with { Y = current.Position.Y - 1 };
+                    current = (_board.At(nextPos),  nextPos);
+                }
+                else if (current.Position.Y < _board.Height - 1 && ((uint) current.Trace & DirectionBits.Below) != 0)
+                {
+                    var nextPos = current.Position with { Y = current.Position.Y + 1 };
+                    current = (_board.At(nextPos), nextPos);
+                }
+                else if (current.Position.X > 0 && ((uint) current.Trace & DirectionBits.Left) != 0)
+                {
+                    var nextPos = current.Position with { X = current.Position.X - 1 };
+                    current = (_board.At(nextPos), nextPos);
+                }
+                else if (current.Position.X < _board.Width - 1 && ((uint) current.Trace & DirectionBits.Right) != 0)
+                {
+                    var nextPos = current.Position with { X = current.Position.X + 1 };
+                    current = (_board.At(nextPos), nextPos);
+                }
+
+                if (current.Trace == Trace.Damaged || BitOperations.PopCount((uint) current.Trace) != 2)
+                {
+                    return false;
+                }
+
+                visited.Add(current.Position);
+            } while (current.Position != start.Position);
+
+            return visited.Count == _board.Length; // TODO: Exclude obstructions
         }
 
         public long TotalPrintMicroseconds()
